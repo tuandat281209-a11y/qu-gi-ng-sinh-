@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎁 Hộp Quà Giáng Sinh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: bounce 2s infinite;
+        }
+
+        .info {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .info span {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .gifts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .gift-box {
+            perspective: 1000px;
+            cursor: pointer;
+            height: 200px;
+        }
+
+        .gift-box.opened {
+            pointer-events: none;
+        }
+
+        .gift-box-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .gift-box.opened .gift-box-inner {
+            transform: rotateY(180deg);
+        }
+
+        .gift-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 2em;
+            transition: all 0.3s;
+        }
+
+        .gift-front {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gift-front::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(135deg, #ffd93d 0%, #ffeb4d 100%);
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .gift-front::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(90deg, #ffd93d 0%, #ffeb4d 100%);
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .gift-front-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gift-bow-top {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ffd93d 0%, #ffeb4d 100%);
+            border-radius: 50%;
+            position: relative;
+            z-index: 3;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .gift-bow-top::before,
+        .gift-bow-top::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: inherit;
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .gift-bow-top::before {
+            left: -15px;
+            box-shadow: -5px 0 10px rgba(0,0,0,0.2);
+        }
+
+        .gift-bow-top::after {
+            right: -15px;
+            box-shadow: 5px 0 10px rgba(0,0,0,0.2);
+        }
+
+        .gift-back {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffeb4d 100%);
+            color: #333;
+            transform: rotateY(180deg);
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 200px;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .gift-ribbon {
+            position: absolute;
+            background: #ffd93d;
+            z-index: 10;
+            display: none;
+        }
+
+        .gift-ribbon-h {
+            width: 100%;
+            height: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .gift-ribbon-v {
+            width: 15px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .gift-bow {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff1744 0%, #ff5252 100%);
+            border-radius: 50%;
+            z-index: 20;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .box-number {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .opened-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: slideUp 0.3s;
+        }
+
+        .modal-content h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .modal-content p {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-content button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .modal-content button:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .error-message {
+            background: #ff6b6b;
+        }
+
+        .success-message {
+            background: #51cf66;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status-message {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .status-message.info {
+            background: #3498db;
+        }
+
+        .status-message.error {
+            background: #e74c3c;
+        }
+
+        .status-message.success {
+            background: #27ae60;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .gifts-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .gift-box {
+                height: 150px;
+            }
+
+            .gift-face {
+                font-size: 1.5em;
+                border-radius: 10px;
+            }
+
+            .modal-content {
+                padding: 30px;
+            }
+
+            .modal-content h2 {
+                font-size: 1.8em;
+            }
+
+            .modal-content p {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 Hộp Quà Giáng Sinh 🎁</h1>
+        
+        <div class="info">
+            <span id="userMessage">Đang tải thông tin...</span>
+        </div>
+
+        <div class="gifts-grid" id="giftsContainer"></div>
+
+        <div id="statusMessage"></div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content" id="modalContent">
+            <h2>🎉 Chúc mừng! 🎉</h2>
+            <p id="modalText"></p>
+            <button onclick="closeModal()">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu các hộp quà (fixed gifts)
+        const FIXED_GIFTS = [
+            { name: '🍬 Kẹo', content: '🍬 Kẹo ngon! Chúc bạn tết vui vẻ!' },
+            { name: '🥔 Bim Bim', content: '🥔 Bim bim giòn tan! Chúc năm mới sức khỏe!' }
+        ];
+
+        // Các lời chúc giáng sinh
+        const WISHES = [
+            { name: '🎄 Quà 3', content: '🎄 Merry Christmas! Chúc bạn năm mới hạnh phúc!' },
+            { name: '🎄 Quà 4', content: '🎄 Happy New Year! Chúc bạn luôn nở nụ cười!' },
+            { name: '🎄 Quà 5', content: '🎄 Season\'s Greetings! Chúc bạn thành công trong cuộc sống!' },
+            { name: '🎄 Quà 6', content: '🎄 Warmest wishes! Chúc bạn được yêu thương!' }
+        ];
+
+        let GIFTS = [];
+
+        // Hàm xáo trộn mảng (Fisher-Yates shuffle)
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Hàm tạo danh sách quà random
+        function generateRandomGifts() {
+            const allGifts = [...FIXED_GIFTS, ...WISHES];
+            const shuffled = shuffleArray(allGifts);
+            GIFTS = shuffled.map((gift, index) => ({
+                id: index + 1,
+                ...gift
+            }));
+        }
+
+        let userIP = null;
+        let hasOpened = false;
+        let openedGiftId = null;
+
+        // Khởi tạo trang
+        async function init() {
+            try {
+                // Tạo danh sách quà ngẫu nhiên
+                generateRandomGifts();
+                
+                // Lấy IP của người dùng
+                await getUserIP();
+                
+                // Kiểm tra xem IP này đã mở hộp quà chưa
+                checkOpenedGift();
+                
+                // Render các hộp quà
+                renderGifts();
+                
+                // Cập nhật thông tin người dùng
+                updateUserMessage();
+            } catch (error) {
+                console.error('Lỗi khi khởi tạo:', error);
+                showStatusMessage('Lỗi khi tải trang!', 'error');
+            }
+        }
+
+        // Lấy IP của người dùng từ API
+        async function getUserIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                userIP = data.ip;
+                console.log('IP người dùng:', userIP);
+            } catch (error) {
+                console.error('Không thể lấy IP:', error);
+                // Nếu không lấy được IP thực, dùng IP giả để test
+                userIP = 'local-user-' + Math.random().toString(36).substr(2, 9);
+            }
+        }
+
+        // Kiểm tra xem IP này đã mở hộp quà chưa
+        function checkOpenedGift() {
+            const storageKey = 'gift_opened_' + userIP;
+            const stored = localStorage.getItem(storageKey);
+            
+            if (stored) {
+                hasOpened = true;
+                openedGiftId = JSON.parse(stored);
+            }
+        }
+
+        // Cập nhật thông tin người dùng
+        function updateUserMessage() {
+            const messageEl = document.getElementById('userMessage');
+            
+            if (hasOpened) {
+                messageEl.textContent = `✨ IP: ${userIP} - Bạn đã mở hộp quà #${openedGiftId} rồi!`;
+                messageEl.className = '';
+            } else {
+                messageEl.textContent = `✨ IP: ${userIP} - Bạn có thể mở 1 hộp quà`;
+                messageEl.className = '';
+            }
+        }
+
+        // Render các hộp quà
+        function renderGifts() {
+            const container = document.getElementById('giftsContainer');
+            container.innerHTML = '';
+            
+            GIFTS.forEach(gift => {
+                const isOpened = hasOpened && openedGiftId === gift.id;
+                const isDisabled = hasOpened && !isOpened;
+                
+                const giftHTML = `
+                    <div class="gift-box ${isOpened ? 'opened' : ''}" 
+                         ${isDisabled ? 'style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                        ${isOpened ? '<div class="opened-label">✓ Đã mở</div>' : ''}
+                        <div class="gift-box-inner" onclick="openGift(${gift.id}, ${isDisabled})">
+                            <div class="gift-face gift-front">
+                                <div class="gift-front-content">
+                                    <div class="gift-bow-top"></div>
+                                </div>
+                                <div class="box-number">${gift.id}</div>
+                            </div>
+                            <div class="gift-face gift-back">
+                                <strong>${gift.name}</strong><br><br>
+                                ${gift.content}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML += giftHTML;
+            });
+        }
+
+        // Mở hộp quà
+        async function openGift(giftId, isDisabled) {
+            if (isDisabled) {
+                showModal('Không thể mở!', 'Bạn đã mở hộp quà rồi. Mỗi IP chỉ được mở 1 hộp quà duy nhất!');
+                return;
+            }
+
+            if (hasOpened) {
+                showModal('Không thể mở!', 'Bạn đã mở hộp quà rồi. Mỗi IP chỉ được mở 1 hộp quà duy nhất!');
+                return;
+            }
+
+            // Lưu thông tin vào localStorage
+            const storageKey = 'gift_opened_' + userIP;
+            localStorage.setItem(storageKey, JSON.stringify(giftId));
+            
+            // Cập nhật trạng thái
+            hasOpened = true;
+            openedGiftId = giftId;
+            
+            // Cập nhật giao diện
+            renderGifts();
+            updateUserMessage();
+            
+            // Hiển thị modal với nội dung quà
+            const gift = GIFTS.find(g => g.id === giftId);
+            showModal(gift.name, gift.content + '<br><br>🎉 Chúc mừng bạn! 🎉');
+            
+            // Lưu lên server (tùy chọn)
+            await saveGiftRecord(giftId);
+        }
+
+        // Lưu bản ghi mở quà lên server (tùy chọn)
+        async function saveGiftRecord(giftId) {
+            try {
+                // Đây là nơi bạn có thể gửi dữ liệu lên server của bạn nếu có
+                console.log('Đã lưu: IP =', userIP, ', Gift ID =', giftId);
+            } catch (error) {
+                console.error('Lỗi khi lưu dữ liệu:', error);
+            }
+        }
+
+        // Hiển thị modal
+        function showModal(title, message) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modalContent');
+            const modalText = document.getElementById('modalText');
+            
+            modalContent.querySelector('h2').textContent = title;
+            modalText.innerHTML = message;
+            
+            modal.classList.add('show');
+        }
+
+        // Đóng modal
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('show');
+        }
+
+        // Hiển thị thông báo trạng thái
+        function showStatusMessage(message, type = 'info') {
+            const container = document.getElementById('statusMessage');
+            container.className = 'status-message ' + type;
+            container.textContent = message;
+        }
+
+        // Đóng modal khi click bên ngoài
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Khởi tạo trang khi tải xong
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
